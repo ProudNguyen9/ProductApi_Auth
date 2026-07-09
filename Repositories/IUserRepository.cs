@@ -1,0 +1,10 @@
+using ProductApi_Advanced.Models;
+
+namespace ProductApi_Advanced.Repositories;
+
+public interface IUserRepository
+{
+    bool ExistsByEmail(string email);
+    void Add(User user);
+    void Save();
+}
