@@ -1,0 +1,75 @@
+{
+  "info": {
+    "_postman_id": "9996c642-8a9d-49bf-92e8-a09d29c5e852",
+    "name": "Day 6",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "42935768",
+    "_collection_link": "https://go.postman.co/collection/42935768-9996c642-8a9d-49bf-92e8-a09d29c5e852?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Get products default",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Get products page 1 pageSize 5",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Get products page 2 pageSize 5",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Search products by name",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Filter products by category",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Sort products by price asc",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Sort products by price desc",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Combined search category sort paging",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    }
+  ]
+}
