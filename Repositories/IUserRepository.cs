@@ -5,6 +5,7 @@ namespace ProductApi_Advanced.Repositories;
 public interface IUserRepository
 {
     bool ExistsByEmail(string email);
+    Task<User?> GetByEmailAsync(string email);
     void Add(User user);
     Task SaveAsync();
 }

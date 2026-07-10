@@ -2,7 +2,7 @@ namespace ProductApi_Advanced.DTOs;
 
 public class AuthResponseDto
 {
-    public string Token { get; set; } = string.Empty;
+    public string? AccessToken  { get; set; } = string.Empty;
 
     public DateTime Expiration { get; set; }
 

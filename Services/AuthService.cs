@@ -42,10 +42,32 @@ public class AuthService : IAuthService
         return _mapper.Map<AuthResponseDto>(user);
     }
 
-    public Task<AuthResponseDto> LoginAsync(LoginDto loginDto)
+    public async Task<AuthResponseDto> LoginAsync(LoginDto loginDto)
     {
-        return Task.FromException<AuthResponseDto>(new NotImplementedException());
+        var user = await _userRepository.GetByEmailAsync(loginDto.Email);
+
+        if (user == null)
+        {
+            throw new BadRequestException("Email hoặc mật khẩu không đúng");
+        }
+
+        var passwordHash = HashPassword(loginDto.Password);
+
+        if (user.PasswordHash != passwordHash)
+        {
+            throw new BadRequestException("Email hoặc mật khẩu không đúng");
+        }
+
+        return new AuthResponseDto
+        {
+            AccessToken = null,
+            Expiration = DateTime.UtcNow,
+            FullName = user.FullName,
+            Email = user.Email,
+            Role = user.Role
+        };
     }
+
 
     private string HashPassword(string password)
     {

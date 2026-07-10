@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ProductApi_Advanced.Data;
 using ProductApi_Advanced.Models;
 
@@ -25,5 +26,10 @@ public class UserRepository : IUserRepository
     public async Task SaveAsync()
     {
         await _context.SaveChangesAsync();
+    }
+    public async Task<User?> GetByEmailAsync(string email)
+    {
+        return await _context.Users
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
     }
 }
