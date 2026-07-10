@@ -65,6 +65,7 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
+        ClockSkew = TimeSpan.Zero,
 
         ValidIssuer = jwtIssuer,
         ValidAudience = jwtAudience,
@@ -74,22 +75,39 @@ builder.Services.AddAuthentication(options =>
     };
 
     options.Events = new JwtBearerEvents
+{
+    OnChallenge = async context =>
     {
-        OnForbidden = async context =>
+        context.HandleResponse();
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        context.Response.ContentType = "application/json";
+
+        var response = new
         {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            context.Response.ContentType = "application/json";
+            success = false,
+            message = "Bạn chưa đăng nhập hoặc token không hợp lệ/hết hạn",
+            data = (object?)null
+        };
 
-            var response = new
-            {
-                success = false,
-                message = "Bạn không có quyền thực hiện thao tác này",
-                data = (object?)null
-            };
+        await context.Response.WriteAsJsonAsync(response);
+    },
 
-            await context.Response.WriteAsJsonAsync(response);
-        }
-    };
+    OnForbidden = async context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        context.Response.ContentType = "application/json";
+
+        var response = new
+        {
+            success = false,
+            message = "Bạn không có quyền thực hiện thao tác này",
+            data = (object?)null
+        };
+
+        await context.Response.WriteAsJsonAsync(response);
+    }
+};
+
 });
 
 
