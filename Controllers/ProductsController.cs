@@ -76,7 +76,7 @@ public class ProductsController : ControllerBase
             Data = null
         });
     }
-    [Authorize(Roles = "Admin,Staff")]
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
@@ -89,7 +89,7 @@ public class ProductsController : ControllerBase
             Data = null
         });
     }
-    [Authorize(Roles = "Admin,Staff")]
+    [Authorize(Roles = "Admin")]
     [HttpPatch("{id}/restore")]
     public IActionResult Restore(int id)
     {
