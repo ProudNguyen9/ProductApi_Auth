@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductApi_Advanced.DTOs;
 using ProductApi_Advanced.Exceptions;
@@ -49,7 +50,7 @@ public class ProductsController : ControllerBase
             Data = product
         });
     }
-
+    [Authorize(Roles = "Admin,Staff")]
     [HttpPost]
     public IActionResult Create([FromBody] ProductCreateDto dto)
     {
@@ -62,7 +63,7 @@ public class ProductsController : ControllerBase
             Data = null
         });
     }
-
+    [Authorize(Roles = "Admin,Staff")]
     [HttpPut("{id}")]
     public IActionResult Update(int id, [FromBody] ProductUpdateDto dto)
     {
@@ -75,7 +76,7 @@ public class ProductsController : ControllerBase
             Data = null
         });
     }
-
+    [Authorize(Roles = "Admin,Staff")]
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
@@ -88,6 +89,7 @@ public class ProductsController : ControllerBase
             Data = null
         });
     }
+    [Authorize(Roles = "Admin,Staff")]
     [HttpPatch("{id}/restore")]
     public IActionResult Restore(int id)
     {
