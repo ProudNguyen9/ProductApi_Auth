@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductApi_Advanced.DTOs;
 using ProductApi_Advanced.Services;
@@ -37,4 +39,28 @@ public class AuthController : ControllerBase
             Data = result
         });
     }
+    [Authorize]
+    [HttpGet("me")]
+    public IActionResult Me()
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var fullName = User.FindFirst(ClaimTypes.Name)?.Value;
+        var email = User.FindFirst(ClaimTypes.Email)?.Value;
+        var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Lấy thông tin user thành công",
+            Data = new
+            {
+                Id = userId,
+                FullName = fullName,
+                Email = email,
+                Role = role
+            }
+        });
+    }
+
+
 }
