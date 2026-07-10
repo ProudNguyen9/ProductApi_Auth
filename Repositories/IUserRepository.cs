@@ -6,5 +6,5 @@ public interface IUserRepository
 {
     bool ExistsByEmail(string email);
     void Add(User user);
-    void Save();
+    Task SaveAsync();
 }

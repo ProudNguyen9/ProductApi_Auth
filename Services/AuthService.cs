@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using ProductApi_Advanced.DTOs;
 using ProductApi_Advanced.Exceptions;
@@ -9,11 +10,14 @@ using ProductApi_Advanced.Repositories;
 namespace ProductApi_Advanced.Services;
 
 public class AuthService : IAuthService
-{ 
-    private readonly  IUserRepository _userRepository;
-     public AuthService (IUserRepository userRepository)
+{
+    private readonly IUserRepository _userRepository;
+    private readonly IMapper _mapper;
+
+    public AuthService(IUserRepository userRepository, IMapper mapper)
     {
         _userRepository = userRepository;
+        _mapper = mapper;
     }
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto registerDto)
     {
@@ -26,27 +30,21 @@ public class AuthService : IAuthService
         {
             throw new BadRequestException("Email đã tồn tại");
         }
-        var user = new User
-        {
-            FullName = registerDto.FullName,
-            Email = registerDto.Email,
-            Role = "User",
-            CreatedAt = DateTime.UtcNow
-        };
+        var user = _mapper.Map<User>(registerDto);
+        user.Role = "User";
+        user.CreatedAt = DateTime.UtcNow;
 
-           user.PasswordHash = HashPassword(registerDto.Password);
+        user.PasswordHash = HashPassword(registerDto.Password);
 
-        return new AuthResponseDto
-        {
-            FullName = user.FullName,
-            Email = user.Email,
-            Role = user.Role
-        };
+        _userRepository.Add(user);
+        await _userRepository.SaveAsync();
+
+        return _mapper.Map<AuthResponseDto>(user);
     }
 
-    public async Task<AuthResponseDto> LoginAsync(LoginDto loginDto)
+    public Task<AuthResponseDto> LoginAsync(LoginDto loginDto)
     {
-        throw new NotImplementedException();
+        return Task.FromException<AuthResponseDto>(new NotImplementedException());
     }
 
     private string HashPassword(string password)

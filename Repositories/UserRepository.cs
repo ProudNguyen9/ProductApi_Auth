@@ -14,7 +14,7 @@ public class UserRepository : IUserRepository
 
     public bool ExistsByEmail(string email)
     {
-        return _context.Users.Any(u => u.Email.Equals(email, StringComparison.CurrentCultureIgnoreCase));
+        return _context.Users.Any(u => u.Email.ToLower() == email.ToLower());
     }
 
     public void Add(User user)
@@ -22,8 +22,8 @@ public class UserRepository : IUserRepository
         _context.Users.Add(user);
     }
 
-    public void Save()
+    public async Task SaveAsync()
     {
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 }
