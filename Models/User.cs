@@ -14,4 +14,6 @@ namespace ProductApi_Advanced.Models;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdateAt { get; set; } 
+    public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+
 }
