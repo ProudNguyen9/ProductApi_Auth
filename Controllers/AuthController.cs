@@ -61,6 +61,23 @@ public class AuthController : ControllerBase
             }
         });
     }
+    [HttpPost("refresh")]
+    public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequestDto dto)
+    {
+        var result = await _authService.RefreshAsync(dto);
+
+        return Ok(new ApiResponse<AuthResponseDto>
+        {
+            Success = true,
+            Message = "Làm mới token thành công",
+            Data = result
+        });
+    }
+    [HttpPost("logout")]
+    public IActionResult Logout()
+    {
+        return Ok();
+    }
 
 
 }

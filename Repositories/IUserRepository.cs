@@ -6,6 +6,7 @@ public interface IUserRepository
 {
     bool ExistsByEmail(string email);
     Task<User?> GetByEmailAsync(string email);
+    Task<RefreshToken?> GetRefreshTokenAsync(string token);
     void Add(User user);
     Task SaveAsync();
 }
