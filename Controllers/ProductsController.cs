@@ -93,6 +93,7 @@ public class ProductsController : ControllerBase
     [HttpPatch("{id}/restore")]
     public IActionResult Restore(int id)
     {
+        
         _productService.Restore(id);
 
         return Ok(new ApiResponse<object>

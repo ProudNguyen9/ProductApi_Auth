@@ -72,7 +72,26 @@ builder.Services.AddAuthentication(options =>
             Encoding.UTF8.GetBytes(jwtKey!)
         )
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnForbidden = async context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/json";
+
+            var response = new
+            {
+                success = false,
+                message = "Bạn không có quyền thực hiện thao tác này",
+                data = (object?)null
+            };
+
+            await context.Response.WriteAsJsonAsync(response);
+        }
+    };
 });
+
 
 builder.Services.AddAuthorization();
 
