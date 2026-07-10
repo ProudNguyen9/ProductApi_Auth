@@ -143,6 +143,24 @@ public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto dto)
         Role = user.Role
     };
 }
+public async Task LogoutAsync(RefreshTokenRequestDto dto)
+{
+    var refreshToken = await _userRepository.GetRefreshTokenAsync(dto.RefreshToken);
+
+    if (refreshToken == null)
+    {
+        throw new BadRequestException("Refresh token không hợp lệ");
+    }
+
+    if (refreshToken.IsRevoked)
+    {
+        return;
+    }
+
+    refreshToken.IsRevoked = true;
+
+    await _userRepository.SaveAsync();
+}
 
 
     private string HashPassword(string password)
@@ -183,5 +201,5 @@ public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto dto)
         var randomBytes = RandomNumberGenerator.GetBytes(64);
         return Convert.ToBase64String(randomBytes);
     }
-
+ 
 }

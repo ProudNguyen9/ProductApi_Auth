@@ -74,10 +74,18 @@ public class AuthController : ControllerBase
         });
     }
     [HttpPost("logout")]
-    public IActionResult Logout()
+    public async Task<IActionResult> Logout([FromBody] RefreshTokenRequestDto dto)
     {
-        return Ok();
+        await _authService.LogoutAsync(dto);
+
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Đăng xuất thành công",
+            Data = null
+        });
     }
+
 
 
 }

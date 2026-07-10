@@ -81,3 +81,15 @@ dotnet build
 ```
 
 ![1783650164133](image/README/1783650164133.png)
+
+
+## Security Notes
+
+- Không commit `appsettings.Development.json` nếu chứa JWT Secret hoặc chuỗi kết nối Database.
+- JWT Secret chỉ dùng cho môi trường phát triển. Khi triển khai thực tế nên lưu bằng Environment Variables hoặc Secret Manager.
+- Password được băm bằng SHA256 trước khi lưu vào Database. (Nếu làm dự án thực tế nên dùng BCrypt hoặc ASP.NET Core Identity PasswordHasher thay vì SHA256.)
+- Access Token có thời gian sống ngắn (ví dụ: 15 phút).
+- Refresh Token được lưu trong Database và bị thu hồi (revoke) khi tạo Refresh Token mới.
+- API yêu cầu xác thực sử dụng `Authorization: Bearer <access_token>`.
+- Không lưu thông tin nhạy cảm (password, secret key...) trong JWT Payload.
+- Luôn sử dụng HTTPS khi triển khai để tránh bị đánh cắp token.

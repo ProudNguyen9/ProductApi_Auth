@@ -6,5 +6,6 @@ namespace ProductApi_Advanced.Services;
      Task<AuthResponseDto> RegisterAsync(RegisterDto registerDto);
     Task<AuthResponseDto> LoginAsync(LoginDto loginDto);
     Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto dto);
-
+    Task LogoutAsync(RefreshTokenRequestDto dto);
+    
 }
