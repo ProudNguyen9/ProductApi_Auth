@@ -19,7 +19,7 @@ public class AuthService : IAuthService
     private readonly IUserRepository _userRepository;
     private readonly IMapper _mapper;
     private readonly IConfiguration _configuration;
-
+    private readonly PasswordHasher<User> _passwordHasher = new();
     public AuthService(IUserRepository userRepository, IMapper mapper, IConfiguration configuration)
     {
         _userRepository = userRepository;
@@ -41,7 +41,8 @@ public class AuthService : IAuthService
         user.Role = "User";
         user.CreatedAt = DateTime.UtcNow;
 
-        user.PasswordHash = HashPassword(registerDto.Password);
+        user.PasswordHash = _passwordHasher.HashPassword(user, registerDto.Password);
+
 
         _userRepository.Add(user);
         await _userRepository.SaveAsync();
@@ -58,12 +59,17 @@ public class AuthService : IAuthService
             throw new BadRequestException("Email hoặc mật khẩu không đúng");
         }
 
-        var passwordHash = HashPassword(loginDto.Password);
+        var passwordVerificationResult = _passwordHasher.VerifyHashedPassword(
+      user,
+      user.PasswordHash,
+      loginDto.Password
+  );
 
-        if (user.PasswordHash != passwordHash)
+        if (passwordVerificationResult == PasswordVerificationResult.Failed)
         {
             throw new BadRequestException("Email hoặc mật khẩu không đúng");
         }
+
 
         var expiration = DateTime.UtcNow.AddMinutes(
             int.Parse(_configuration["Jwt:ExpiresInMinutes"]!)
@@ -71,10 +77,10 @@ public class AuthService : IAuthService
 
         var accessToken = GenerateJwtToken(user, expiration);
         var refreshToken = GenerateRefreshToken();
-
+        var hashrefreshtoken = HashToken(refreshToken);
         user.RefreshTokens.Add(new RefreshToken
         {
-            Token = refreshToken,
+            TokenHash = hashrefreshtoken,
             ExpiresAt = DateTime.UtcNow.AddDays(7),
             UserId = user.Id
         });
@@ -96,7 +102,8 @@ public class AuthService : IAuthService
     }
     public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto dto)
     {
-        var refreshToken = await _userRepository.GetRefreshTokenAsync(dto.RefreshToken);
+        var hashtoken = HashToken(dto.RefreshToken);
+        var refreshToken = await _userRepository.GetRefreshTokenAsync(hashtoken);
 
         if (refreshToken == null)
         {
@@ -121,12 +128,12 @@ public class AuthService : IAuthService
 
         var newAccessToken = GenerateJwtToken(user, expiration);
         var newRefreshToken = GenerateRefreshToken();
-
+        var hashtokennew = HashToken(newRefreshToken);
         refreshToken.IsRevoked = true;
 
         user.RefreshTokens.Add(new RefreshToken
         {
-            Token = newRefreshToken,
+            TokenHash = hashtokennew,
             ExpiresAt = DateTime.UtcNow.AddDays(7),
             UserId = user.Id
         });
@@ -145,7 +152,8 @@ public class AuthService : IAuthService
     }
     public async Task LogoutAsync(RefreshTokenRequestDto dto)
     {
-        var refreshToken = await _userRepository.GetRefreshTokenAsync(dto.RefreshToken);
+        var hashtoken = HashToken(dto.RefreshToken);
+        var refreshToken = await _userRepository.GetRefreshTokenAsync(hashtoken);
 
         if (refreshToken == null)
         {
@@ -162,14 +170,14 @@ public class AuthService : IAuthService
         await _userRepository.SaveAsync();
     }
 
-
-    private string HashPassword(string password)
+    private string HashToken(string token)
     {
         using var sha256 = SHA256.Create();
-        var bytes = Encoding.UTF8.GetBytes(password);
+        var bytes = Encoding.UTF8.GetBytes(token);
         var hashBytes = sha256.ComputeHash(bytes);
         return Convert.ToBase64String(hashBytes);
     }
+
     private string GenerateJwtToken(User user, DateTime expiration)
     {
         var claims = new List<Claim>

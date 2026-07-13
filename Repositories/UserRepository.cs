@@ -32,11 +32,13 @@ public class UserRepository : IUserRepository
         return await _context.Users
             .FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
     }
-    public async Task<RefreshToken?> GetRefreshTokenAsync(string token)
-{
-    return await _context.RefreshTokens
-        .Include(rt => rt.User)
-        .FirstOrDefaultAsync(rt => rt.Token == token);
-}
+    public async Task<RefreshToken?> GetRefreshTokenAsync(string tokenHash)
+    {
+        return await _context.RefreshTokens
+            .Include(rt => rt.User)
+            .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
+    }
+
+
 
 }
