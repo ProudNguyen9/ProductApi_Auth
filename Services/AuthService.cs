@@ -172,9 +172,16 @@ public class AuthService : IAuthService
 
     private string HashToken(string token)
     {
-        using var sha256 = SHA256.Create();
+        var jwtKey = _configuration["Jwt:Key"];
+
+        if (string.IsNullOrWhiteSpace(jwtKey))
+        {
+            throw new InvalidOperationException("JWT key chưa được cấu hình.");
+        }
+
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(jwtKey));
         var bytes = Encoding.UTF8.GetBytes(token);
-        var hashBytes = sha256.ComputeHash(bytes);
+        var hashBytes = hmac.ComputeHash(bytes);
         return Convert.ToBase64String(hashBytes);
     }
 
