@@ -16,22 +16,115 @@ ASP.NET Core Web API cho sản phẩm, danh mục và xác thực JWT.
 dotnet restore
 ```
 
-Cập nhật connection string trong `appsettings.json`:
+## Cấu hình môi trường
 
-```json
-"DefaultConnection": "Host=localhost;Port=5432;Database=Product_API_Advance;Username=postgres;Password=123456"
+Dự án hỗ trợ đọc biến môi trường từ file `.env` nhờ `DotNetEnv`. Khi chạy app, chương trình sẽ tự tìm file `.env` ở một trong hai vị trí:
+
+- Thư mục đang chạy lệnh: `.env`
+- Thư mục project: `ProductApi_Advanced/.env`
+
+### Cách tạo file `.env`
+
+Copy file mẫu:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-Cập nhật JWT key trong `appsettings.json`:
+Nếu đang đứng ở thư mục cha của project:
+
+```powershell
+Copy-Item ProductApi_Advanced/.env.example ProductApi_Advanced/.env
+```
+
+Sau đó sửa file `.env` theo thông tin máy của bạn:
+
+```env
+ConnectionStrings__DefaultConnection=Host=localhost;Port=5432;Database=Product_API_Advance;Username=postgres;Password=123456
+Jwt__Key=your_local_jwt_secret_must_be_long_at_least_32_chars
+Jwt__Issuer=ProductApiAdvanced
+Jwt__Audience=ProductApiAdvancedClient
+Jwt__ExpiresInMinutes=60
+```
+
+> Lưu ý: với biến môi trường trong ASP.NET Core, dấu `:` trong config được thay bằng dấu `__`.
+>
+> Ví dụ `ConnectionStrings:DefaultConnection` sẽ viết thành `ConnectionStrings__DefaultConnection`.
+
+### Connection string PostgreSQL
+
+Format connection string:
+
+```json
+"Host=<DB_HOST>;Port=<DB_PORT>;Database=<DB_NAME>;Username=<DB_USER>;Password=<DB_PASSWORD>"
+```
+
+Ví dụ chạy PostgreSQL local:
+
+```env
+ConnectionStrings__DefaultConnection=Host=localhost;Port=5432;Database=Product_API_Advance;Username=postgres;Password=123456
+```
+
+Ý nghĩa từng phần:
+
+| Key        | Ý nghĩa                         | Ví dụ                 |
+| ---------- | ------------------------------- | --------------------- |
+| `Host`     | Địa chỉ PostgreSQL server       | `localhost`           |
+| `Port`     | Port PostgreSQL                 | `5432`                |
+| `Database` | Tên database                    | `Product_API_Advance` |
+| `Username` | User đăng nhập PostgreSQL       | `postgres`            |
+| `Password` | Mật khẩu user PostgreSQL        | `123456`              |
+
+Nếu dùng Docker hoặc database remote, đổi `Host`, `Port`, `Database`, `Username`, `Password` theo thông tin server đó.
+
+### JWT config
+
+Cấu hình JWT trong `.env`:
+
+```env
+Jwt__Key=your_local_jwt_secret_must_be_long_at_least_32_chars
+Jwt__Issuer=ProductApiAdvanced
+Jwt__Audience=ProductApiAdvancedClient
+Jwt__ExpiresInMinutes=60
+```
+
+Trong đó:
+
+| Biến                    | Ý nghĩa                                |
+| ----------------------- | -------------------------------------- |
+| `Jwt__Key`              | Secret key để ký access token          |
+| `Jwt__Issuer`           | Bên phát hành token                    |
+| `Jwt__Audience`         | Client/API audience hợp lệ             |
+| `Jwt__ExpiresInMinutes` | Thời gian sống của access token, phút  |
+
+`Jwt__Key` nên là chuỗi dài, khó đoán, tối thiểu 32 ký tự. Không dùng secret thật trong README hoặc commit lên Git.
+
+### Cấu hình bằng `appsettings.json`
+
+Nếu không dùng `.env`, có thể cập nhật trực tiếp trong `appsettings.json`:
+
+```json
+"ConnectionStrings": {
+  "DefaultConnection": "Host=localhost;Port=5432;Database=Product_API_Advance;Username=postgres;Password=123456"
+}
+```
+
+JWT trong `appsettings.json`:
 
 ```json
 "Jwt": {
   "Key": "your-long-secret-key",
   "Issuer": "ProductApiAdvanced",
   "Audience": "ProductApiAdvancedClient",
-  "ExpiresInMinutes": 5
+  "ExpiresInMinutes": 60
 }
 ```
+
+Thứ tự ưu tiên khuyến nghị:
+
+1. Dùng `.env` cho local development.
+2. Dùng environment variables hoặc secret manager khi deploy.
+3. Chỉ dùng `appsettings.json` cho giá trị mẫu hoặc config không nhạy cảm.
 
 ## Database
 
