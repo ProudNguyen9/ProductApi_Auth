@@ -26,7 +26,7 @@ public class ProductService : IProductService
 
         if (_productRepo.ExistsByNameAndCategory(product.Name, product.CategoryId))
         {
-            throw new BadRequestException("sản phẩm đã tồn tại trong cùng loại ");
+            throw new ConflictException("sản phẩm đã tồn tại trong cùng loại ");
         }
         if (!_categoryRepo.Exists(product.CategoryId))
         {
@@ -158,7 +158,7 @@ public class ProductService : IProductService
 
         if (_productRepo.ExistsByNameAndCategory(productName, product.CategoryId, id))
         {
-            throw new BadRequestException("Sản phẩm đã tồn tại trong cùng loại.");
+            throw new ConflictException("Sản phẩm đã tồn tại trong cùng loại.");
         }
 
         oldProduct.Name = productName;

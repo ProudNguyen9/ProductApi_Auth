@@ -35,7 +35,7 @@ public class AuthService : IAuthService
         }
         if (_userRepository.ExistsByEmail(registerDto.Email))
         {
-            throw new BadRequestException("Email đã tồn tại");
+            throw new ConflictException("Email đã tồn tại");
         }
         var user = _mapper.Map<User>(registerDto);
         user.Role = "User";
@@ -92,75 +92,75 @@ public class AuthService : IAuthService
 
 
         };
-        
+
     }
-public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto dto)
-{
-    var refreshToken = await _userRepository.GetRefreshTokenAsync(dto.RefreshToken);
-
-    if (refreshToken == null)
+    public async Task<AuthResponseDto> RefreshAsync(RefreshTokenRequestDto dto)
     {
-        throw new BadRequestException("Refresh token không hợp lệ");
+        var refreshToken = await _userRepository.GetRefreshTokenAsync(dto.RefreshToken);
+
+        if (refreshToken == null)
+        {
+            throw new BadRequestException("Refresh token không hợp lệ");
+        }
+
+        if (refreshToken.IsRevoked)
+        {
+            throw new BadRequestException("Refresh token đã bị thu hồi");
+        }
+
+        if (refreshToken.ExpiresAt < DateTime.UtcNow)
+        {
+            throw new BadRequestException("Refresh token đã hết hạn");
+        }
+
+        var user = refreshToken.User;
+
+        var expiration = DateTime.UtcNow.AddMinutes(
+            int.Parse(_configuration["Jwt:ExpiresInMinutes"]!)
+        );
+
+        var newAccessToken = GenerateJwtToken(user, expiration);
+        var newRefreshToken = GenerateRefreshToken();
+
+        refreshToken.IsRevoked = true;
+
+        user.RefreshTokens.Add(new RefreshToken
+        {
+            Token = newRefreshToken,
+            ExpiresAt = DateTime.UtcNow.AddDays(7),
+            UserId = user.Id
+        });
+
+        await _userRepository.SaveAsync();
+
+        return new AuthResponseDto
+        {
+            AccessToken = newAccessToken,
+            RefreshToken = newRefreshToken,
+            Expiration = expiration,
+            FullName = user.FullName,
+            Email = user.Email,
+            Role = user.Role
+        };
     }
-
-    if (refreshToken.IsRevoked)
+    public async Task LogoutAsync(RefreshTokenRequestDto dto)
     {
-        throw new BadRequestException("Refresh token đã bị thu hồi");
+        var refreshToken = await _userRepository.GetRefreshTokenAsync(dto.RefreshToken);
+
+        if (refreshToken == null)
+        {
+            throw new BadRequestException("Refresh token không hợp lệ");
+        }
+
+        if (refreshToken.IsRevoked)
+        {
+            return;
+        }
+
+        refreshToken.IsRevoked = true;
+
+        await _userRepository.SaveAsync();
     }
-
-    if (refreshToken.ExpiresAt < DateTime.UtcNow)
-    {
-        throw new BadRequestException("Refresh token đã hết hạn");
-    }
-
-    var user = refreshToken.User;
-
-    var expiration = DateTime.UtcNow.AddMinutes(
-        int.Parse(_configuration["Jwt:ExpiresInMinutes"]!)
-    );
-
-    var newAccessToken = GenerateJwtToken(user, expiration);
-    var newRefreshToken = GenerateRefreshToken();
-
-    refreshToken.IsRevoked = true;
-
-    user.RefreshTokens.Add(new RefreshToken
-    {
-        Token = newRefreshToken,
-        ExpiresAt = DateTime.UtcNow.AddDays(7),
-        UserId = user.Id
-    });
-
-    await _userRepository.SaveAsync();
-
-    return new AuthResponseDto
-    {
-        AccessToken = newAccessToken,
-        RefreshToken = newRefreshToken,
-        Expiration = expiration,
-        FullName = user.FullName,
-        Email = user.Email,
-        Role = user.Role
-    };
-}
-public async Task LogoutAsync(RefreshTokenRequestDto dto)
-{
-    var refreshToken = await _userRepository.GetRefreshTokenAsync(dto.RefreshToken);
-
-    if (refreshToken == null)
-    {
-        throw new BadRequestException("Refresh token không hợp lệ");
-    }
-
-    if (refreshToken.IsRevoked)
-    {
-        return;
-    }
-
-    refreshToken.IsRevoked = true;
-
-    await _userRepository.SaveAsync();
-}
 
 
     private string HashPassword(string password)
@@ -201,5 +201,5 @@ public async Task LogoutAsync(RefreshTokenRequestDto dto)
         var randomBytes = RandomNumberGenerator.GetBytes(64);
         return Convert.ToBase64String(randomBytes);
     }
- 
+
 }

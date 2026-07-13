@@ -82,6 +82,10 @@ namespace ProductApi_Advanced.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("Name", "CategoryId")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
                     b.ToTable("Products");
                 });
 
@@ -147,6 +151,9 @@ namespace ProductApi_Advanced.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("Users");
                 });

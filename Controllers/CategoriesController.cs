@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductApi_Advanced.DTOs;
 using ProductApi_Advanced.Services;
@@ -50,7 +51,7 @@ public class CategoriesController : ControllerBase
             Data = category
         });
     }
-
+    [Authorize(Roles = "Admin,Staff")]
     [HttpPost]
     public IActionResult Create([FromBody] CategoryCreateDto dto)
     {
@@ -63,7 +64,7 @@ public class CategoriesController : ControllerBase
             Data = null
         });
     }
-
+    [Authorize(Roles = "Admin,Staff")]
     [HttpPut("{id}")]
     public IActionResult Update(int id, [FromBody] CategoryUpdateDto dto)
     {
@@ -76,7 +77,7 @@ public class CategoriesController : ControllerBase
             Data = null
         });
     }
-
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
@@ -89,6 +90,7 @@ public class CategoriesController : ControllerBase
             Data = null
         });
     }
+    [Authorize(Roles = "Admin")]
     [HttpPatch("{id}/restore")]
     public IActionResult Restore(int id)
     {
