@@ -1,2 +1,7 @@
 bin/
 obj/
+
+# Local secrets/config - do not commit real connection strings or JWT secrets
+appsettings.Development.json
+appsettings.Local.json
+.env

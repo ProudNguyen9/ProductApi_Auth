@@ -7,6 +7,18 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
+var envFileCandidates = new[]
+{
+    Path.Combine(Directory.GetCurrentDirectory(), ".env"),
+    Path.Combine(Directory.GetCurrentDirectory(), "ProductApi_Advanced", ".env")
+};
+
+var envFilePath = envFileCandidates.FirstOrDefault(File.Exists);
+if (envFilePath is not null)
+{
+    DotNetEnv.Env.Load(envFilePath);
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -75,38 +87,38 @@ builder.Services.AddAuthentication(options =>
     };
 
     options.Events = new JwtBearerEvents
-{
-    OnChallenge = async context =>
     {
-        context.HandleResponse();
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        context.Response.ContentType = "application/json";
-
-        var response = new
+        OnChallenge = async context =>
         {
-            success = false,
-            message = "Bạn chưa đăng nhập hoặc token không hợp lệ/hết hạn",
-            data = (object?)null
-        };
+            context.HandleResponse();
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "application/json";
 
-        await context.Response.WriteAsJsonAsync(response);
-    },
+            var response = new
+            {
+                success = false,
+                message = "Bạn chưa đăng nhập hoặc token không hợp lệ/hết hạn",
+                data = (object?)null
+            };
 
-    OnForbidden = async context =>
-    {
-        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        context.Response.ContentType = "application/json";
+            await context.Response.WriteAsJsonAsync(response);
+        },
 
-        var response = new
+        OnForbidden = async context =>
         {
-            success = false,
-            message = "Bạn không có quyền thực hiện thao tác này",
-            data = (object?)null
-        };
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/json";
 
-        await context.Response.WriteAsJsonAsync(response);
-    }
-};
+            var response = new
+            {
+                success = false,
+                message = "Bạn không có quyền thực hiện thao tác này",
+                data = (object?)null
+            };
+
+            await context.Response.WriteAsJsonAsync(response);
+        }
+    };
 
 });
 

@@ -9,7 +9,7 @@ public class ProductService : IProductService
 {
     private readonly IProductRepository _productRepo;
     private readonly ICategoryRepository _categoryRepo;
-     private readonly IMapper _mapper;
+    private readonly IMapper _mapper;
     public ProductService(IProductRepository productRepo, ICategoryRepository categoryRepo, IMapper mapper)
     {
         _productRepo = productRepo;
@@ -20,7 +20,7 @@ public class ProductService : IProductService
     {
         product.Name = product.Name.Trim();
         Product productModel = new Product();
-        productModel = _mapper.Map<Product> (product);
+        productModel = _mapper.Map<Product>(product);
         productModel.CreatedAt = DateTime.UtcNow;
 
 
@@ -71,19 +71,19 @@ public class ProductService : IProductService
         // Page phải >= 1
         if (query.Page < 1)
         {
-           throw  new  BadRequestException("Page index phải lớn hơn 1");
+            throw new BadRequestException("Page index phải lớn hơn 1");
         }
 
         // PageSize phải >= 1
         if (query.PageSize < 1)
         {
-            throw  new  BadRequestException("PageSize  phải lớn hơn 1");
+            throw new BadRequestException("PageSize  phải lớn hơn 1");
         }
 
         // Giới hạn số bản ghi tối đa mỗi trang
         if (query.PageSize > 100)
         {
-             throw  new  BadRequestException("PageSize tối đa là 100");
+            throw new BadRequestException("PageSize tối đa là 100");
         }
 
         // Xóa khoảng trắng đầu cuối của từ khóa
